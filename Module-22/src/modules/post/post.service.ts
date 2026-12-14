@@ -30,48 +30,99 @@ const getAllPosts = async () => {
     return allPosts;
 }
 
+
+//22-7 Getting Started With Transaction And Rollback
 const getPostById = async (postId: string) => {
 
-    await prisma.post.update({
-        where: {
-            id: postId
-        },
-        data: {
-            views: {
-                increment: 1
-            },
-        }
-    })
+    // await prisma.post.update({
+    //     where: {
+    //         id: postId
+    //     },
+    //     data: {
+    //         views: {
+    //             increment: 1
+    //         },
+    //     }
+    // })
 
-    const post = await prisma.post.findUniqueOrThrow({
-        where: {
-            id: postId,
-        },
+    // const post = await prisma.post.findUniqueOrThrow({
+    //     where: {
+    //         id: postId,
+    //     },
 
-        include: {
-            author: {
-                omit: {
-                    password: true
-                }
-            },
-            comments: {
+    //     include: {
+    //         author: {
+    //             omit: {
+    //                 password: true
+    //             }
+    //         },
+    //         comments: {
+    //             where: {
+    //                 status: CommentStatus.APPROVED
+    //             },
+    //             orderBy: {
+    //                 createdAt: "desc"
+    //             }
+    //         },
+    //         _count: {
+    //             select: {
+    //                 comments: true
+    //             }
+    //         }
+    //     }
+    // })
+    // return post
+
+    const TransactionResult = await prisma.$transaction(
+        async (tx) => {
+            await tx.post.update({
                 where: {
-                    status: CommentStatus.APPROVED
+                    id: postId
                 },
-                orderBy: {
-                    createdAt: "desc"
+                data: {
+                    views: {
+                        increment: 1
+                    },
                 }
-            },
-            _count: {
-                select: {
-                    comments: true
+            });
+
+            // throw new Error("Fake error");
+
+            const post = await tx.post.findUniqueOrThrow({
+                where: {
+                    id: postId,
+                },
+
+                include: {
+                    author: {
+                        omit: {
+                            password: true
+                        }
+                    },
+                    comments: {
+                        where: {
+                            status: CommentStatus.APPROVED
+                        },
+                        orderBy: {
+                            createdAt: "desc"
+                        }
+                    },
+                    _count: {
+                        select: {
+                            comments: true
+                        }
+                    }
                 }
-            }
+            });
+            return post;
+
         }
-    })
-    return post
+    );
+
+    return TransactionResult;
+
 }
-//22-7 Getting Started With Transaction And Rollback
+
 
 
 const getMyPosts = async (authorId: string) => {
