@@ -21,7 +21,7 @@ declare global {
 
 
 
-export const auth = (...requiredRoles:Role[]) => {
+export const auth = (...requiredRoles: Role[]) => {
 
     return catchAsync(async (req: Request, res: Response, next: NextFunction) => {
         const token = req.cookies.accessToken || (req.headers.authorization?.startsWith("Bearer ") ? req.headers.
@@ -39,10 +39,17 @@ export const auth = (...requiredRoles:Role[]) => {
             throw new Error(verifiedToken.error);
 
         }
+
+
+
         const { email, name, id, role } = verifiedToken.data as JwtPayload;
 
-        if(requiredRoles.length && !requiredRoles.includes(role)){
-            throw new Error ("Forbidden. You don't have permission to acces the resource.");
+        console.log("Token Role:", role);
+        console.log("Required Role:", requiredRoles);
+
+
+        if (requiredRoles.length && !requiredRoles.includes(role)) {
+            throw new Error("Forbidden. You don't have permission to acces the resource.");
         }
 
 
@@ -50,19 +57,19 @@ export const auth = (...requiredRoles:Role[]) => {
             where: {
                 id,
                 email,
-                name, 
+                name,
                 role
             }
         })
-        if (!user){
-            throw new Error ("Usre not found, please log in again")
+        if (!user) {
+            throw new Error("Usre not found, please log in again")
         }
 
-        if(user.activeStatus=== "BLOCKED"){
-            throw new Error ("Your Account has been blocked, Please contac support.")
+        if (user.activeStatus === "BLOCKED") {
+            throw new Error("Your Account has been blocked, Please contac support.")
         }
 
-        req.user ={
+        req.user = {
             email,
             name,
             id,

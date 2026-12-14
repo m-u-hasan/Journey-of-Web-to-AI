@@ -91,7 +91,14 @@ const deletePost = catchAsync(async (req: Request, res: Response, next: NextFunc
 })
 
 const getPostsStats = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+        const result = await postService.getPostsStats();
 
+        sendResponse(res, {
+            success: true,
+            statusCode: httpSatus.OK,
+            message: "Post stats retrived Successfully",
+            data: result
+        })
 })
 
 const getMyPosts = catchAsync(async (req: Request, res: Response, next: NextFunction) => {

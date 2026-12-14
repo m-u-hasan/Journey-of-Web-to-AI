@@ -9,10 +9,11 @@ router.post("/",
     auth(Role.USER, Role.ADMIN),
     postController.createPost);
 
-// router.get("/stats",
-//     postController.getPostsStats
+router.get("/stats",
+    auth(Role.ADMIN, Role.USER),
+    postController.getPostsStats
 
-// );
+);
 router.get("/", postController.getAllPosts);
 
 
@@ -34,9 +35,9 @@ router.patch("/:postId",
 )
 
 router.delete("/:postId",
-auth(Role.USER, Role.ADMIN, Role.AUTHOR),
-postController.deletePost
- )
+    auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+    postController.deletePost
+)
 
 
 export const postRoutes = router;

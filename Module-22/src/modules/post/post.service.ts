@@ -1,4 +1,4 @@
-import { CommentStatus } from "../../../generated/prisma/enums"
+import { CommentStatus, PostStatus } from "../../../generated/prisma/enums"
 import { prisma } from "../../lib/prisma"
 import { ICreatePostPayload, IUpdatePostPayload } from "./post.interface"
 
@@ -205,11 +205,72 @@ const deletePost = async (postId: string, authorId: string, isAdmin: boolean) =>
 
 }
 
-const getPostsStats = () => {
+const getPostsStats = async () => {
+    const transactionResult = await prisma.$transaction(
+        async (tx) => {
+            const totalPosts = await tx.post.count();
 
+            const totalPublishedPosts = await tx.post.count({
+                where: {
+                    status: PostStatus.PUBLISHED
+                }
+            });
+
+
+            const totalDraftPosts = await tx.post.count({
+                where: {
+                    status: PostStatus.DRAFT
+                }
+            });
+
+            const totalArchivedPost = await tx.post.count({
+                where: {
+                    status: PostStatus.ARCHIVE
+                }
+            });
+
+
+
+            const totalComments = await tx.post.count();
+
+            const totalApprovedComments = await tx.comment.count({
+                where: {
+                    status: CommentStatus.APPROVED
+                }
+            });
+
+            const totalRejectedComments = await tx.comment.count({
+                where: {
+                    status: CommentStatus.APPROVED
+                }
+            });
+
+            const totalPostViewsAggregate = await tx.post.aggregate({
+                _sum: {
+                    views: true
+                }
+            })
+
+            const totalPostViews = totalPostViewsAggregate._sum.views;
+
+
+            return {
+                totalPosts,
+                totalPublishedPosts,
+                totalDraftPosts,
+                totalArchivedPost,
+                totalComments,
+                totalApprovedComments,
+                totalRejectedComments,
+                totalPostViews
+            }
+
+
+        }
+    )
+
+    return transactionResult;
 }
-
-
 
 export const postService = {
 
@@ -219,6 +280,7 @@ export const postService = {
     getPostById,
     getMyPosts,
     updatePost,
-    deletePost
+    deletePost,
+    getPostsStats
 
 }
