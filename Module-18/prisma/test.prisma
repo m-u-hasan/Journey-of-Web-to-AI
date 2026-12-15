@@ -8,3 +8,4 @@ model Profile_test {
   user   User_test @relation(fields: [userId], references: [id])
   userId Int  @unique // Foreign key with unique constraint
 }
+
