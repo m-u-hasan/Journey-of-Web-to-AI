@@ -17,13 +17,33 @@ const createPost = async (payload: ICreatePostPayload, userId: string) => {
 const getAllPosts = async () => {
     const allPosts = await prisma.post.findMany(
         {
-            //fileter/searching
+            //fileter with AND operator
+
+            // where: {
+            //     AND: [
+            //         {
+            //             content: "111 Content of the post goes here.",
+            //         }
+            //     ]
+            // },
+
+
+            // Searching /Partial Match
 
             where: {
-                AND: [
-                    {
-                        content: "111 Content of the post goes here.",
+                OR:[
+                  {
+                    title: {
+                        contains: "Hasan",
+                        mode: "insensitive"
                     }
+                  },
+                  {
+                    content:{
+                        contains: "Hasa",
+                        mode: "insensitive"
+                    }
+                  }
                 ]
             },
 
