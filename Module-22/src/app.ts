@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import { userRoutes } from "./modules/users/user.route";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { postRoutes } from "./modules/post/post.route";
+import { commentRoutes } from "./modules/comment/comment.route";
 
 
 const app: Application = express();
@@ -30,6 +31,6 @@ app.get("/", (req, res) => {
 app.use("/api/users", userRoutes)
 app.use("/api/auth", authRoutes)
 app.use("/api/posts", postRoutes)
-//app.use("/api/comments", commentRoutes)
+app.use("/api/comments", commentRoutes)
 
 export default app;
