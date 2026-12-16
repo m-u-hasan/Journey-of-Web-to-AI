@@ -1,0 +1,1303 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: src/modules/post/post.route.ts, src/modules/auth/auth.routes.ts, src/app.ts, src/middleware/auth.ts, prisma/schema/post.prisma, generated/prisma/models/Post.ts, prisma/migrations/20260925164622_post_comment_model/migration.sql, prisma/schema/profile.prisma, prisma/schema/comment.prisma, prisma/schema/enum.prisma, src/modules/comment/comment.service.ts, src/modules/auth/auth.interface.ts, src/modules/auth/auth.controller.ts, src/config/index.ts, src/lib/prisma.ts, src/modules/post/post.controller.ts, src/utils/catchAsync.ts, src/modules/auth/auth.service.ts, src/modules/post/post.service.ts, repomix-output.xml, src/modules/users/user.controller.ts, src/modules/comment/comment.controller.ts, src/modules/users/user.interface.ts, src/modules/users/user.service.ts, src/modules/post/post.interface.ts, prisma/schema/schema.prisma, prisma/schema/user.prisma, src/server.ts, src/app.ts
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+prisma/
+  migrations/
+    20260925164622_post_comment_model/
+      migration.sql
+  schema/
+    comment.prisma
+    enum.prisma
+    post.prisma
+    profile.prisma
+    schema.prisma
+    user.prisma
+src/
+  config/
+    index.ts
+  lib/
+    prisma.ts
+  middleware/
+    auth.ts
+  modules/
+    auth/
+      auth.controller.ts
+      auth.interface.ts
+      auth.routes.ts
+      auth.service.ts
+    comment/
+      comment.controller.ts
+      comment.service.ts
+    post/
+      post.controller.ts
+      post.interface.ts
+      post.route.ts
+      post.service.ts
+    users/
+      user.controller.ts
+      user.interface.ts
+      user.service.ts
+  utils/
+    catchAsync.ts
+  app.ts
+  server.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="prisma/migrations/20260925164622_post_comment_model/migration.sql">
+/*
+  Warnings:
+
+  - You are about to drop the column `thubnail` on the `posts` table. All the data in the column will be lost.
+
+*/
+-- AlterEnum
+ALTER TYPE "Role" ADD VALUE 'AUTHOR';
+
+-- AlterTable
+ALTER TABLE "posts" DROP COLUMN "thubnail",
+ADD COLUMN     "thumbnail" TEXT;
+</file>
+
+<file path="prisma/schema/comment.prisma">
+model Comment {
+    id      String @id @default(uuid())
+    content String @db.Text
+
+    authorId String
+    author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+    postId String
+    post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+    status CommentStatus @default(APPROVED)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @default(now())
+
+    @@index([postId])
+    @@index([authorId])
+    @@map("comments")
+}
+</file>
+
+<file path="prisma/schema/enum.prisma">
+enum ActiveStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum Role {
+  USER
+  ADMIN
+  AUTHOR
+}
+
+enum PostStatus{
+  DRAFT
+  PUBLISHED
+  ARCHIVE
+}
+
+
+enum CommentStatus{
+APPROVED
+REJECT
+
+}
+</file>
+
+<file path="prisma/schema/post.prisma">
+model Post {
+    id         String     @id @default(uuid())
+    title      String     @db.VarChar(255)
+    content    String     @db.Text
+    thumbnail  String?    @db.Text
+    isFeatured Boolean    @default(false)
+    status     PostStatus @default(PUBLISHED)
+    tags       String[]
+    views      Int        @default(0)
+    createdAt  DateTime   @default(now())
+    updatedAt  DateTime   @default(now())
+
+    authorId String
+    author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+    comments Comment[]
+
+    @@index([authorId])
+    @@map("posts")
+}
+</file>
+
+<file path="prisma/schema/profile.prisma">
+model Profile {
+  id           String   @id @default(uuid())
+  profilePhoto String?
+  bio          String?
+  userId       String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@map("profiles")
+}
+</file>
+
+<file path="prisma/schema/schema.prisma">
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+</file>
+
+<file path="prisma/schema/user.prisma">
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  password     String
+  activeStatus ActiveStatus @default(ACTIVE)
+  role         Role         @default(USER)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  profile      Profile?
+
+  post     Post[]
+  comments Comment[]
+
+  @@map("users")
+}
+</file>
+
+<file path="src/config/index.ts">
+import dotenv from "dotenv";
+import path from "path";
+
+dotenv.config({path: path.join(process.cwd(), ".env")});
+
+
+export default {
+    port: process.env.PORT || 5000,
+    database_url: process.env.DATABASE_URL,
+    app_urlL: process.env.APP_URL,
+    bcrypt_salt_rounds: process.env.BCRYPE_SALT_ROUNDS,
+    jwt_access_secret: process.env.JWT_ACCESS_SECRET!,
+    jwt_refresh_seccret: process.env.JWT_REFRESH_SECRET!,
+    jwt_access_expires_in: process.env.JWT_ACCESS_EXPIRES_IN!,
+    jwt_refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN!,
+
+
+}
+</file>
+
+<file path="src/lib/prisma.ts">
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../../generated/prisma/client";
+
+
+const connectionString = `${process.env.DATABASE_URL}`;
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
+
+export { prisma };
+</file>
+
+<file path="src/middleware/auth.ts">
+import { NextFunction, Request, Response } from "express";
+import { Role } from "../../generated/prisma/enums";
+import { catchAsync } from "../utils/catchAsync";
+import { jwtUtils } from "../utils/jwt";
+import config from "../config";
+import { JwtPayload } from "jsonwebtoken";
+import { prisma } from "../lib/prisma";
+
+declare global {
+    namespace Express {
+        interface Request {
+            user?: {
+                email: string;
+                name: string;
+                id: string;
+                role: Role;
+            }
+        }
+    }
+}
+
+
+
+export const auth = (...requiredRoles:Role[]) => {
+
+    return catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+        const token = req.cookies.accessToken || (req.headers.authorization?.startsWith("Bearer ") ? req.headers.
+            authorization?.split(" ")[1]
+            : req.headers.authorization);
+
+
+        if (!token) {
+            throw new Error("You are note logged in. Please log in to access this resource.")
+        }
+
+        const verifiedToken = jwtUtils.verifyToken(token, config.jwt_access_secret);
+
+        if (!verifiedToken.success) {
+            throw new Error(verifiedToken.error);
+
+        }
+        const { email, name, id, role } = verifiedToken.data as JwtPayload;
+
+        if(requiredRoles.length && !requiredRoles.includes(role)){
+            throw new Error ("Forbidden. You don't have permission to acces the resource.");
+        }
+
+
+        const user = await prisma.user.findUnique({
+            where: {
+                id,
+                email,
+                name, 
+                role
+            }
+        })
+        if (!user){
+            throw new Error ("Usre not found, please log in again")
+        }
+
+        if(user.activeStatus=== "BLOCKED"){
+            throw new Error ("Your Account has been blocked, Please contac support.")
+        }
+
+        req.user ={
+            email,
+            name,
+            id,
+            role
+        }
+        next();
+
+    })
+}
+</file>
+
+<file path="src/modules/auth/auth.controller.ts">
+import { NextFunction, Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import { authService } from "./auth.service";
+import { sendResponse } from "../../utils/sendResponse";
+import httpStatus from "http-status";
+
+const loginUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+
+    const payload = req.body;
+    //destructuring for set cookie
+    const { accessToken, refreshToken } = await authService.loginUser(payload);
+
+
+    //cookie option
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "none",
+        maxAge: 24 * 60 * 60 * 1000 //24 hr or 1 day in milisecond
+    })
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "none",
+        maxAge: 1000 * 60 * 60 * 24 * 7 // 7 day in milisecond
+    })
+
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.OK,
+        message: "User Logged in Successfully",
+        data: { accessToken, refreshToken }
+    });
+});
+
+
+const refreshToken = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+
+    const refreshToken = req.cookies.refreshToken;
+    // const result = authService.refreshToken(refreshToken);
+    const { accessToken } = await authService.refreshToken(refreshToken);
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: false,
+        sameSite: "none",
+        maxAge: 24 * 60 * 60 * 1000 //24 hr or 1 day in milisecondgit 
+    })
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.OK,
+        message: "Token Refreshed successfully",
+        data: accessToken
+    })
+
+
+})
+
+export const authController = {
+    loginUser,
+    refreshToken
+}
+</file>
+
+<file path="src/modules/auth/auth.interface.ts">
+export interface ILoginUser{
+    email: string;
+    password: string;
+}
+</file>
+
+<file path="src/modules/auth/auth.routes.ts">
+import { Router } from "express";
+import { authController } from "./auth.controller";
+
+const router =Router();
+
+router.post("/login", authController.loginUser)
+
+router.post("/refresh-token", authController.refreshToken)
+
+
+export const authRoutes= router;
+</file>
+
+<file path="src/modules/auth/auth.service.ts">
+import config from "../../config";
+import { prisma } from "../../lib/prisma";
+import { jwtUtils } from "../../utils/jwt";
+import { ILoginUser } from "./auth.interface";
+import bcrypt from "bcrypt";
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
+
+const loginUser = async (payload: ILoginUser) => {
+    const { email, password } = payload;
+
+    const user = await prisma.user.findFirstOrThrow({
+        where: { email }
+    })
+    const isPasswordMatched = await bcrypt.compare(password, user.password);
+    if (!isPasswordMatched) {
+        throw new Error("Password is incorrect");
+    }
+
+
+    const jwtPayload = {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+    }
+
+
+
+    // const accessToken = jwt.sign(jwtPayload, config.jwt_access_secret, {
+    //     expiresIn: config.jwt_access_expires_in
+    // } as SignOptions
+    // )
+
+
+    const accessToken = jwtUtils.createToken(
+        jwtPayload,
+        config.jwt_access_secret,
+        config.jwt_access_expires_in as SignOptions,
+    )
+
+
+    // const refreshToken = jwt.sign(
+    //     jwtPayload, 
+    //     config.jwt_refresh_seccret,
+    //      { expiresIn: config.jwt_refresh_expires_in 
+    //      } as SignOptions
+    // );
+
+    const refreshToken = jwtUtils.createToken(
+        jwtPayload,
+        config.jwt_refresh_seccret,
+        config.jwt_refresh_expires_in as SignOptions
+    );
+
+
+
+    return {
+        accessToken,
+        refreshToken
+    };
+
+}
+
+const refreshToken =async(refreshToken: string)=>{
+    const verifiedRefreshToken= jwtUtils.verifyToken(refreshToken, config.jwt_refresh_seccret);
+
+    if(!verifiedRefreshToken.success)
+    {
+        throw Error(verifiedRefreshToken.error)
+    }
+    const {id}= verifiedRefreshToken.data as JwtPayload;
+
+    const user = await prisma.user.findFirstOrThrow({
+        where: {
+            id
+        }
+    })
+    if(user.activeStatus==="BLOCKED")
+    {
+        throw new Error("User is blocked")
+    }
+
+    const jwtPayload ={
+        id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+    }
+
+    const accessToken = jwtUtils.createToken(
+        jwtPayload,
+        config.jwt_access_secret,
+        config.jwt_access_expires_in as SignOptions
+
+    );
+
+    return {accessToken}
+}
+
+
+export const authService = {
+    loginUser,
+    refreshToken
+}
+</file>
+
+<file path="src/modules/comment/comment.controller.ts">
+import { NextFunction, Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import { postService } from "./post.service";
+import { sendResponse } from "../../utils/sendResponse";
+import httpSatus from "http-status"
+import { error } from "node:console";
+import { send } from "node:process";
+
+
+const createPost =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const id = req.user?.id;
+
+    const payload = req.body;
+
+    const result = await postService.createPost(payload, id as string);
+
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpSatus.CREATED,
+        message: "Post Created Successfully",
+        data: result
+    })
+
+})
+
+
+const getAllPosts =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const result = await postService.getAllPosts();
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Get all post successfully",
+        data: result
+    })
+})
+
+const getPostById =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const postId= req.params.postId;
+    if(!postId){
+        throw new Error ("Post ")
+    }
+    const result = await postService.getPostById(postId as string)
+
+    sendResponse (res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Post rettrived success",
+        data: result
+    })
+})
+
+const updatePost=catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const authorId = req.user?.id;
+    const isAdmin = req.user?.role==="ADMIN";
+
+    const postId =req.params.postId;
+    const payload = req.body;
+
+    const result= await postService.updatePost(postId as string, payload, authorId as string, isAdmin)
+    sendResponse (res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Post updated successfully",
+        data: result
+    })
+})
+
+
+const deletePost=catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+
+})
+
+const getPostsStats= catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+
+})
+
+const getMyPosts= catchAsync(async(req: Request, res: Response, next: NextFunction)=>
+{
+    const authorId= req.user?.id;
+
+    const result=await postService.getMyPosts(authorId as string);
+
+    sendResponse(res,{
+        success: true,
+        statusCode: httpSatus.OK,
+        message:"myPosts retrived successfully",
+        data: result
+    })
+})
+
+export const postController={
+    createPost,
+    getAllPosts,
+    getPostById,
+    updatePost,
+    deletePost,
+    getPostsStats,
+    getMyPosts
+}
+</file>
+
+<file path="src/modules/comment/comment.service.ts">
+
+</file>
+
+<file path="src/modules/post/post.controller.ts">
+import { NextFunction, Request, Response } from "express";
+import { catchAsync } from "../../utils/catchAsync";
+import { postService } from "./post.service";
+import { sendResponse } from "../../utils/sendResponse";
+import httpSatus from "http-status"
+import { error } from "node:console";
+import { send } from "node:process";
+
+
+const createPost =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const id = req.user?.id;
+
+    const payload = req.body;
+
+    const result = await postService.createPost(payload, id as string);
+
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpSatus.CREATED,
+        message: "Post Created Successfully",
+        data: result
+    })
+
+})
+
+
+const getAllPosts =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const result = await postService.getAllPosts();
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Get all post successfully",
+        data: result
+    })
+})
+
+const getPostById =catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const postId= req.params.postId;
+    if(!postId){
+        throw new Error ("Post ")
+    }
+    const result = await postService.getPostById(postId as string)
+
+    sendResponse (res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Post rettrived success",
+        data: result
+    })
+})
+
+const updatePost=catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+    const authorId = req.user?.id;
+    const isAdmin = req.user?.role==="ADMIN";
+
+    const postId =req.params.postId;
+    const payload = req.body;
+
+    const result= await postService.updatePost(postId as string, payload, authorId as string, isAdmin)
+    sendResponse (res, {
+        success: true,
+        statusCode: httpSatus.OK,
+        message: "Post updated successfully",
+        data: result
+    })
+})
+
+
+const deletePost=catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+
+})
+
+const getPostsStats= catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+
+})
+
+const getMyPosts= catchAsync(async(req: Request, res: Response, next: NextFunction)=>
+{
+    const authorId= req.user?.id;
+
+    const result=await postService.getMyPosts(authorId as string);
+
+    sendResponse(res,{
+        success: true,
+        statusCode: httpSatus.OK,
+        message:"myPosts retrived successfully",
+        data: result
+    })
+})
+
+export const postController={
+    createPost,
+    getAllPosts,
+    getPostById,
+    updatePost,
+    deletePost,
+    getPostsStats,
+    getMyPosts
+}
+</file>
+
+<file path="src/modules/post/post.interface.ts">
+import { PostStatus } from "../../../generated/prisma/enums";
+
+export interface ICreatePostPayload {
+    title: string,
+    content: string,
+    thumbnail?: string,
+    isFeatured?: boolean,
+    status?: PostStatus,
+    tags: string[]
+}
+
+
+
+export interface IUpdatePostPayload{
+      title?: string,
+    content?: string,
+    thumbnail?: string,
+    //isFeatured?: boolean,
+    status?: PostStatus,
+    tags: string[]
+}
+</file>
+
+<file path="src/modules/post/post.route.ts">
+import { Router } from "express";
+import { Role } from "../../../generated/prisma/enums";
+import { auth } from "../../middleware/auth";
+import { postController } from "./post.controller";
+
+const router = Router();
+
+router.post("/",
+    auth(Role.USER, Role.ADMIN),
+    postController.createPost);
+
+// router.get("/stats",
+//     postController.getPostsStats
+
+// );
+router.get("/", postController.getAllPosts);
+
+
+
+router.get("/my-posts",
+    auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+postController.getMyPosts
+)
+
+router.get("/:postId",
+postController.getPostById
+)
+
+router.patch(":/postId",
+    auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+
+    postController.updatePost
+
+)
+
+// router.delete("/:postId",
+//     auth(Role.USER, Role.ADMIN),
+//     postController.deletePost
+
+// )
+
+
+export const postRoutes = router;
+</file>
+
+<file path="src/modules/post/post.service.ts">
+import { prisma } from "../../lib/prisma"
+import { ICreatePostPayload, IUpdatePostPayload } from "./post.interface"
+
+const createPost = async (payload: ICreatePostPayload, userId: string) => {
+    const result = await prisma.post.create(
+        {
+            data: {
+                ...payload,
+                authorId: userId
+            }
+        }
+    )
+    return result
+}
+
+const getAllPosts = async () => {
+    const allPosts = await prisma.post.findMany(
+        {
+            include: {
+                author: {
+                    omit: {
+                        password: true,
+                    }
+                },
+                comments: true
+            }
+        }
+    );
+    return allPosts;
+}
+
+const getPostById = async (postId: string) => {
+
+    const post = await prisma.post.findUniqueOrThrow({
+        where: {
+            id: postId
+        }
+    })
+
+const updatePost = await prisma.post.update({
+    where: {
+        id: postId,
+    },
+    data: {
+        views: {
+            increment: 1
+        },
+    },
+
+    include: {
+        author: {
+            omit: {
+                password: true
+            }
+        },
+        comments: true
+    }
+})
+return updatePost
+}
+const getMyPosts = async(authorId: string) => {
+    const result = await prisma.post.findMany({
+        where: {
+            authorId
+        },
+        orderBy:{
+            createdAt: "desc"
+        },
+        include: {
+            comments: true,
+            author: {
+                omit:{
+                    password: true,
+                }
+                
+        },
+        _count:{
+            select:{
+                comments: true
+                
+            }
+        }
+        }
+
+
+});
+return result;
+}
+
+const updatePost=async(postId: string, payload: IUpdatePostPayload, authorId: string, isAdmin: boolean)=>{
+
+    const post = await prisma.post.findFirstOrThrow({
+        where: {
+            id: postId
+        }
+    })
+    if(!isAdmin && post.authorId !== authorId ){
+        throw new Error ("You are not the owner of this post!")
+    }
+
+    const result= await prisma.post.update({
+        where: {
+            id: postId
+        },
+        data: payload,
+         include: {
+            
+            author: {
+                omit:{
+                    password: true,
+                }
+                
+        },
+        comments: true,
+    }
+})
+    return result;
+}
+
+
+
+const deletePost = () => {
+
+}
+
+const getPostsStats = () => {
+
+}
+
+
+
+export const postService = {
+
+    createPost,
+
+    getAllPosts,
+    getPostById,
+     getMyPosts ,
+     updatePost
+
+}
+</file>
+
+<file path="src/modules/users/user.controller.ts">
+import { NextFunction, Request, RequestHandler, response, Response } from "express";
+import { prisma } from "../../lib/prisma";
+import config from "../../config";
+import httpStatus from "http-status";
+import bcrypt from "bcrypt";
+import { userService } from "./user.service";
+import { NetConnectOpts } from "node:net";
+import { catchAsync } from "../../utils/catchAsync";
+import { sendResponse } from "../../utils/sendResponse";
+import jwt from "jsonwebtoken";
+import { jwtUtils } from "../../utils/jwt";
+import { error, profile } from "node:console";
+import { asyncWrapProviders } from "node:async_hooks";
+
+
+
+
+//=================catchAsync.ts===============
+
+// const registerUser = async (req: Request, res: Response) => {
+
+//     try {
+//         const payload = req.body;
+//         //console.log(payload);
+//         const user = await userService.registerUserIntoDB(payload);
+
+//         res.status(httpStatus.CREATED).json({
+//             success: true,
+//             statusCode: httpStatus.CREATED,
+//             message: "User Registerd succesfully",
+//             data:
+//             {
+//                 user
+//             }
+//         });
+
+//     } catch (error) {
+//         console.log(error);
+
+//         res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+//             success: false,
+//             statuscode: httpStatus.INTERNAL_SERVER_ERROR,
+//             message: "Failed to User Registration",
+//             error: (error as Error).message
+//         })
+//     }
+// }
+
+
+//=================SendResponse.ts===============
+// type Tmeta = {
+//     page: number;
+//     limit: number;
+//     total: number;
+// }
+
+// type TResponseData<T> = {
+//     success: boolean;
+//     statusCode: number;
+//     message: string;
+//     data: T;
+//     meta?: Tmeta;
+// }
+
+// const sendResponse = <T>(res: Response, data: TResponseData<T>) => {
+//     res.status(data.statusCode).json({
+//         success: data.success,
+//         statusCode: data.statusCode,
+//         message: data.message,
+//         data: data.data,
+//         meta: data.meta
+//     })
+// };
+
+const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const payload = req.body;
+
+    const user = await userService.registerUserIntoDB(payload);
+
+    // res.status(httpStatus.CREATED).json({
+    //     success: true,
+    //     statuscode: httpStatus.CREATED,
+    //     message: "User registered successfully",
+    //     data: {
+    //         user
+    //     }
+    // });
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.CREATED,
+        message: "User Registered SuccessFully",
+        data: { user }
+    })
+})
+
+const getMyProfile = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+
+    // const cookies = req.cookies;
+    // console.log(cookies);
+
+    // const { accessToken } = req.cookies;
+    // console.log(req.user, "User Request success");
+
+    // const verifiedToken= jwtUtils.verifyToken(accessToken, config.jwt_access_secret);
+
+    // if (typeof verifiedToken === "string"){ 
+    //     throw new Error(verifiedToken);
+    // }
+
+
+    const Profile = await userService.getMyProfieFromDB(req.user?.id as string);
+
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpStatus.OK,
+        message: "User profile fetched successfully",
+        data: { Profile }
+    })
+
+})
+
+const updateMyProfile = catchAsync(async(req: Request, res: Response, next: NextFunction)=>{
+
+const userId = req.user?.id as string;
+
+const payload = req.body;
+const updatedProfile = await userService.updateMyProfileInDB(userId, payload);
+
+
+sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "User Profile updated successfully",
+    data: {
+        updatedProfile
+    }
+})
+
+
+})
+
+export const userController = {
+    registerUser,
+    getMyProfile,
+    updateMyProfile
+}
+</file>
+
+<file path="src/modules/users/user.interface.ts">
+export interface RegisterUserPayload{
+    name: string;
+    email: string;
+    password: string;
+    profilePhoto?: string;
+}
+</file>
+
+<file path="src/modules/users/user.service.ts">
+import config from "../../config";
+import { prisma } from "../../lib/prisma";
+import bcrypt from "bcrypt";
+import { RegisterUserPayload } from "./user.interface";
+
+const registerUserIntoDB = async (payload: RegisterUserPayload) => {
+    const { name, email, password, profilePhoto } = payload;
+    const isUserExist = await prisma.user.findUnique({
+        where: { email }
+    })
+    if (isUserExist) {
+        throw new Error("User with this email already exist");
+    }
+    const hashedPassword = await bcrypt.hash(password, Number(config.bcrypt_salt_rounds));
+
+    const createdUser = await prisma.user.create({
+        data: {
+            name,
+            email,
+            password: hashedPassword,
+            profile: {
+                create: {
+                    profilePhoto
+                }
+            }
+        }
+    })
+
+
+    // await prisma.profile.create({
+    //     data: {
+    //         userId: createdUser.id,
+    //         profilePhoto
+
+    //     }
+    // })
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: createdUser.id,
+            email: createdUser.email || email
+        },
+        omit: {
+            password: true
+        },
+        include: {
+            profile: true
+        }
+
+    })
+
+    return user;
+
+}
+
+
+const getMyProfieFromDB= async(userId: string)=>{
+    const user=await prisma.user.findUniqueOrThrow({
+       where: {id: userId},
+        omit: {
+            password: true
+        }
+    })
+    return user;
+}
+
+
+const updateMyProfileInDB = async(userId: string, payload: any)=>{
+
+    const {name, email, profilePhoto, bio}= payload;
+    const updatedUser= await prisma.user.update({
+        where:{id: userId},
+        data: {
+            name, 
+            email,
+            profile: {
+                update:
+                {profilePhoto,
+                    bio
+                }
+            }
+        },
+        omit: {
+            password: true
+        },
+        include: {
+            profile: true
+        }
+   
+
+    })
+     return updatedUser;
+}
+
+
+
+export const userService = {
+    registerUserIntoDB,
+    getMyProfieFromDB,
+    updateMyProfileInDB
+}
+</file>
+
+<file path="src/utils/catchAsync.ts">
+import { NextFunction, Request, RequestHandler, Response } from "express";
+import HttpStatus from "http-status";
+
+export const catchAsync = (fn: RequestHandler) => {
+    return async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            await fn(req, res, next);
+        } catch (error) {
+            console.log(error);
+
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                statuscode: HttpStatus.INTERNAL_SERVER_ERROR,
+                message: "Failed to User Registration",
+                error: (error as Error).message
+            })
+        }
+    }
+}
+</file>
+
+<file path="src/app.ts">
+import cookieParser from "cookie-parser";
+import express, { Application, Request, Response } from "express";
+import cors from "cors";
+import config from "./config";
+import httpStatus from "http-status";
+import { prisma } from "./lib/prisma";
+import bcrypt from "bcrypt";
+import { userRoutes } from "./modules/users/user.route";
+import { authRoutes } from "./modules/auth/auth.routes";
+import { postRoutes } from "./modules/post/post.route";
+
+
+const app: Application = express();
+
+app.use(cors({
+    origin: config.app_urlL,
+    credentials: true,
+}))
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+app.get("/", (req, res) => {
+    console.log("GET / request received");
+    res.send("Hello World");
+});
+
+
+app.use("/api/users", userRoutes)
+app.use("/api/auth", authRoutes)
+app.use("/api/posts", postRoutes)
+//app.use("/api/comments", commentRoutes)
+
+export default app;
+</file>
+
+<file path="src/server.ts">
+import app from "./app"
+import "dotenv/config";
+import { prisma } from "./lib/prisma";
+import config from "./config";
+
+const PORT = config.port;
+
+
+async function main() {
+    try {
+        await prisma.$connect();
+        console.log("Connected with Prisma Database successfully.");
+        app.listen(PORT, () => {
+            console.log(`Server is Running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Error starting the server: ", error);
+        await prisma.$disconnect();
+        process.exit(1);
+
+    }
+}
+
+main()
+</file>
+
+</files>
